@@ -1,0 +1,324 @@
+---
+title: "Project Three - Preliminary 1"
+author: "Larry Vue"
+date: "2023-11-14"
+output: word_document
+---
+
+---Exploratory Analysis---
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+library(tidyverse)
+library(dplyr)
+library(gridExtra)
+library(GGally)
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+
+IM_Florida_20 <- read_csv("C:/Users/larry/Desktop/DS705/Project Three/IM_Florida_20.csv")
+
+IM_Florida_21 <- read_csv("C:/Users/larry/Desktop/DS705/Project Three/IM_Florida_21.csv")
+
+glimpse(IM_Florida_20)
+glimpse(IM_Florida_21)
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_Florida_20 <- transform(IM_Florida_20, OverallTime=as.numeric(OverallTime), SwimTime=as.numeric(SwimTime), BikeTime=as.numeric(BikeTime), RunTime=as.numeric(RunTime))
+
+IM_Florida_21 <- transform(IM_Florida_21, OverallTime=as.numeric(OverallTime), SwimTime=as.numeric(SwimTime), BikeTime=as.numeric(BikeTime), RunTime=as.numeric(RunTime))
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_Florida_20 <- IM_Florida_20 %>%
+  mutate(SwimTime = ifelse(SwimTime > 18000, SwimTime/60, SwimTime))
+
+IM_Florida_21 <- IM_Florida_21 %>%
+  mutate(SwimTime = ifelse(SwimTime > 18000, SwimTime/60, SwimTime))
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_Florida_20 <- IM_Florida_20 %>%
+  mutate(OverallTime = OverallTime/60, SwimTime = SwimTime/60, RunTime=RunTime/60, BikeTime = BikeTime/60)
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_Florida_21 <- IM_Florida_21 %>%
+  mutate(OverallTime = OverallTime/60, SwimTime = SwimTime/60, RunTime=RunTime/60, BikeTime = BikeTime/60)
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_Florida_20 <- IM_Florida_20 %>%
+  mutate(TransitionTime = OverallTime - (SwimTime+BikeTime+RunTime))
+
+IM_Florida_21 <- IM_Florida_21 %>%
+  mutate(TransitionTime = OverallTime - (SwimTime+BikeTime+RunTime))
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_Florida_20$Division[IM_Florida_20$Division == "MPRO"] <- "PRO"
+IM_Florida_20$Division[IM_Florida_20$Division == "FPRO"] <- "PRO"
+IM_Florida_20$Division[IM_Florida_20$Division == "MPC"] <- "PC"
+IM_Florida_20$Division[IM_Florida_20$Division == "FPC"] <- "PC"
+IM_Florida_20$Division[IM_Florida_20$Division == "M18-24"] <- "18-24"
+IM_Florida_20$Division[IM_Florida_20$Division == "M25-29"] <- "25-29"
+IM_Florida_20$Division[IM_Florida_20$Division == "M30-34"] <- "30-34"
+IM_Florida_20$Division[IM_Florida_20$Division == "M35-39"] <- "35-35"
+IM_Florida_20$Division[IM_Florida_20$Division == "M40-44"] <- "40-44"
+IM_Florida_20$Division[IM_Florida_20$Division == "M45-49"] <- "45-49"
+IM_Florida_20$Division[IM_Florida_20$Division == "M50-54"] <- "50-54"
+IM_Florida_20$Division[IM_Florida_20$Division == "M55-59"] <- "55-59"
+IM_Florida_20$Division[IM_Florida_20$Division == "M60-64"] <- "60-64"
+IM_Florida_20$Division[IM_Florida_20$Division == "M65-69"] <- "65-69"
+IM_Florida_20$Division[IM_Florida_20$Division == "M70-74"] <- "70-74"
+IM_Florida_20$Division[IM_Florida_20$Division == "M75-79"] <- "75-79"
+IM_Florida_20$Division[IM_Florida_20$Division == "M80-84"] <- "80-84"
+IM_Florida_20$Division[IM_Florida_20$Division == "F18-24"] <- "18-24"
+IM_Florida_20$Division[IM_Florida_20$Division == "F25-29"] <- "25-29"
+IM_Florida_20$Division[IM_Florida_20$Division == "F30-34"] <- "30-34"
+IM_Florida_20$Division[IM_Florida_20$Division == "F35-39"] <- "35-35"
+IM_Florida_20$Division[IM_Florida_20$Division == "F40-44"] <- "40-44"
+IM_Florida_20$Division[IM_Florida_20$Division == "F45-49"] <- "45-49"
+IM_Florida_20$Division[IM_Florida_20$Division == "F50-54"] <- "50-54"
+IM_Florida_20$Division[IM_Florida_20$Division == "F55-59"] <- "55-59"
+IM_Florida_20$Division[IM_Florida_20$Division == "F60-64"] <- "60-64"
+IM_Florida_20$Division[IM_Florida_20$Division == "F65-69"] <- "65-69"
+IM_Florida_20$Division[IM_Florida_20$Division == "F70-74"] <- "70-74"
+IM_Florida_20$Division[IM_Florida_20$Division == "F75-79"] <- "75-79"
+IM_Florida_20$Division[IM_Florida_20$Division == "F80-84"] <- "80-84"
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_Florida_21$Division[IM_Florida_21$Division == "MPRO"] <- "PRO"
+IM_Florida_21$Division[IM_Florida_21$Division == "FPRO"] <- "PRO"
+IM_Florida_21$Division[IM_Florida_21$Division == "MPC"] <- "PC"
+IM_Florida_21$Division[IM_Florida_21$Division == "FPC"] <- "PC"
+IM_Florida_21$Division[IM_Florida_21$Division == "M18-24"] <- "18-24"
+IM_Florida_21$Division[IM_Florida_21$Division == "M25-29"] <- "25-29"
+IM_Florida_21$Division[IM_Florida_21$Division == "M30-34"] <- "30-34"
+IM_Florida_21$Division[IM_Florida_21$Division == "M35-39"] <- "35-35"
+IM_Florida_21$Division[IM_Florida_21$Division == "M40-44"] <- "40-44"
+IM_Florida_21$Division[IM_Florida_21$Division == "M45-49"] <- "45-49"
+IM_Florida_21$Division[IM_Florida_21$Division == "M50-54"] <- "50-54"
+IM_Florida_21$Division[IM_Florida_21$Division == "M55-59"] <- "55-59"
+IM_Florida_21$Division[IM_Florida_21$Division == "M60-64"] <- "60-64"
+IM_Florida_21$Division[IM_Florida_21$Division == "M65-69"] <- "65-69"
+IM_Florida_21$Division[IM_Florida_21$Division == "M70-74"] <- "70-74"
+IM_Florida_21$Division[IM_Florida_21$Division == "M75-79"] <- "75-79"
+IM_Florida_21$Division[IM_Florida_21$Division == "M80-84"] <- "80-84"
+IM_Florida_21$Division[IM_Florida_21$Division == "F18-24"] <- "18-24"
+IM_Florida_21$Division[IM_Florida_21$Division == "F25-29"] <- "25-29"
+IM_Florida_21$Division[IM_Florida_21$Division == "F30-34"] <- "30-34"
+IM_Florida_21$Division[IM_Florida_21$Division == "F35-39"] <- "35-35"
+IM_Florida_21$Division[IM_Florida_21$Division == "F40-44"] <- "40-44"
+IM_Florida_21$Division[IM_Florida_21$Division == "F45-49"] <- "45-49"
+IM_Florida_21$Division[IM_Florida_21$Division == "F50-54"] <- "50-54"
+IM_Florida_21$Division[IM_Florida_21$Division == "F55-59"] <- "55-59"
+IM_Florida_21$Division[IM_Florida_21$Division == "F60-64"] <- "60-64"
+IM_Florida_21$Division[IM_Florida_21$Division == "F65-69"] <- "65-69"
+IM_Florida_21$Division[IM_Florida_21$Division == "F70-74"] <- "70-74"
+IM_Florida_21$Division[IM_Florida_21$Division == "F75-79"] <- "75-79"
+IM_Florida_21$Division[IM_Florida_21$Division == "F80-84"] <- "80-84"
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_Florida_20 <- IM_Florida_20 %>%
+  mutate(AgeGroup = Division)
+
+IM_Florida_21 <- IM_Florida_21 %>%
+  mutate(AgeGroup = Division)
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_FL_Join <- inner_join(IM_Florida_21, IM_Florida_20,
+            by = c("Name"), suffix = c('.2021', '.2020'), unmatched = 'drop')
+
+```
+  The Iron Man Florda 2020 with 1354 observation and Iron Man Flordia 2021 with 2333 observation was viewed. This data set has been cleaned where necessary. Since we have two distinct data sets, we will then merge them together. In the above code I’ve used an Inner Join where “IM_Flordia_21” is the “.2021” variable and “IM_Flordia_20” is the “.2020” variable that goes into the IM_FL_JOIN. The sample size for Iron Man Florida 21 is a lot larger than Iron Man Florida 20. This will make an imperfect join because there will be new competitors in the Iron Man Florida 21. As you will notice there are lots of “NA” values to indicate that there is missing data or no data in the row. After all the data cleaning we looked to see if these data can be taken out. Since our primary focus is on individuals who competed in both 2020 and 2021 Ironman Flordia, “NA” data was taken out because competitors competed in the race in 2020, but in 2021 they did not finish the race. Also, the below code does a quality check to see that the ages of these competitors are not changing from one year to the next. Lastly we also checked that both Country of the competitors are the same and if they were not then that data was removed.
+
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_FL_Join2 <- IM_FL_Join %>%
+    as_tibble() %>%
+    mutate(duplicates = if_else(IM_FL_Join$Country.2021 == IM_FL_Join$Country.2020, TRUE, FALSE))%>%
+filter(duplicates == TRUE)
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_FL_Join3 <- IM_FL_Join2 %>%
+    filter(FinishStatus.2021 == "Finisher" & FinishStatus.2020 == "Finisher")
+
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_FL_Join4 <- IM_FL_Join3 %>%
+  filter(!Name == "John Briggs")
+
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+plot1 <- ggpairs(IM_FL_Join4, mapping = aes(color = Gender.2021), columns = c("SwimTime.2020","BikeTime.2020","RunTime.2020","TransitionTime.2020", "OverallTime.2021"), lower = list(
+    continuous = "smooth",
+    combo = "facetdensity"))
+
+
+plot1
+```
+
+  When looking at correlation, a good r value is larger than 0.7. This will indicate the strength of the linear relationship between the two quantitative variables. The Scatter plot above shows relationships of the Swim, Bike, Run, Transition in 2020, and Overall time 2021 in minutes. On the diagonal, it shows the summaries of each variable density line. There is one variable that is bimodal and that is the TransitioinTime2020. Also looking at the Swimtime density plot it may be just a little skewed to the left. This would mean that there are lots of competitors finishing swim time a lot lower. Transition time is now skewed to the right more. 
+  
+  This data set is oriented in that OverallTime2021 is our response variable, which is listed last. The bottom row of the matrix has Overall Time on the vertical axis(y-axis). As we read the bottom row the leftmost graph is Swim Time on the x-axis versus Overall Time. When looking at the Swim Time plot there seems to be to be a lot of variability in the plot that may not be a good fit for linear. This is the same with Transition Time, meaning that competitors vary a lot in time of transition and swim. 
+  
+  Next, looking at the last column it is the correlation. I’ve split the correlation and matrix scatter plot by male and female. As you see here correlation for males is stronger than for females for Swim Time race. There is one correlation that shows a weaker indication of strength in a linear relationship. The transition time shows a weaker correlation than 0.7 and may need a closer look. 
+
+
+--- Project Three - Preliminary 2 --- 
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+library(carData)
+library(GGally)
+library(car)
+library(sjPlot)
+library(ggplot2)
+library(sjlabelled)
+library(jtools)
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+p_fitSwim = ggplot(data = IM_FL_Join4, aes(x = SwimTime.2020, y = OverallTime.2021)) +
+geom_point() + geom_smooth(aes(color= Gender.2020), model = "lm")
+
+p_fitRun = ggplot(data = IM_FL_Join4, aes(x = RunTime.2020, y = OverallTime.2021)) +
+geom_point() + geom_smooth(aes(color= Gender.2020), model = "lm")
+
+p_fitBike = ggplot(data = IM_FL_Join4, aes(x = BikeTime.2020, y = OverallTime.2021)) +
+geom_point() + geom_smooth(aes(color= Gender.2020), model = "lm")
+
+p_fitTransition = ggplot(data = IM_FL_Join4, aes(x = TransitionTime.2020, y = OverallTime.2021)) +
+geom_point() + geom_smooth(aes(color= Gender.2020), model = "lm")
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+p_fitSwim2 = ggplot(data = IM_FL_Join4, aes(x = SwimTime.2020, y = OverallTime.2020)) +
+geom_point() + geom_smooth(aes(color= Gender.2020), model = "lm")
+
+p_fitRun2 = ggplot(data = IM_FL_Join4, aes(x = RunTime.2020, y = OverallTime.2020)) +
+geom_point() + geom_smooth(aes(color= Gender.2020), model = "lm")
+
+p_fitBike2 = ggplot(data = IM_FL_Join4, aes(x = BikeTime.2020, y = OverallTime.2020)) +
+geom_point() + geom_smooth(aes(color= Gender.2020), model = "lm")
+
+p_fitTransition2 = ggplot(data = IM_FL_Join4, aes(x = TransitionTime.2020, y = OverallTime.2020)) +
+geom_point() + geom_smooth(aes(color= Gender.2020))
+```
+For the first approach, a simple linear regression model was made to predict the overall performance for 2020 and 2021. The bottom graphs show plots of OverallTime.2020 compared to OverallTime.2021 based on single events from swim time, bike time, run time, and transition time in 2020. We have also made the graph to observe both predators at a time for both males and females. When looking at the linear relationships for all the events, we see that there is more variability between swim time and transition time do to many wide spread data points. 
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+library(patchwork)
+p_fitBike+p_fitSwim+p_fitRun+p_fitTransition
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+p_fitBike2+p_fitSwim2+p_fitRun2+p_fitTransition2
+```
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+m_swimtime <- lm(OverallTime.2021~SwimTime.2020, data = IM_FL_Join4)
+m_runtime <- lm(OverallTime.2021~RunTime.2020, data = IM_FL_Join4)
+m_biketime <- lm(OverallTime.2021~BikeTime.2020, data = IM_FL_Join4)
+m_transition <- lm(OverallTime.2021~TransitionTime.2020, data = IM_FL_Join4)
+```
+
+
+  We have estimated the we can see the 95% confidence intervals for the variables with lower and upper bounds. The actual coefficient of RunTime in population is between 0.643 and 1.062. We are fairly confident that the SwimTime population lies between 1.622 to 3.617 and BikeTime population is between 0.224 to 0.920. Transition Time population lies between -0.071 to 3.179.
+  In the figure below, we have visualized the estimated slopes in the regression model by using a forest plot. The column on the left denotes our predictor variables to see if there are any significant predictors. The red line indicates the point of no effect at zero as we look at the 95% confidence intervals on each variable. We then can observe that SwimTime, Runtime, Biketime, and TransitionTime are strong predictors. The figure below shows the estimate point of the 95% confidence interval for the four models. This shows that if an athlete focuses on swim time and transition time will have the most impact on overall performance in time completion. 
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+m1 <- lm(OverallTime.2021~SwimTime.2020+RunTime.2020+BikeTime.2020+TransitionTime.2020, data = IM_FL_Join4)
+
+plot_model(m1,  colors = "blue", title = "Summary of Linear Regression Models",
+  show.values = TRUE,
+  value.offset = .4,
+  value.size = 3,
+  dot.size = 3,
+  line.size = 0.5,
+  vline.color = "red",
+  width = 1
+)
+
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+summ(m1, confint = TRUE, digits = 3, vifs = TRUE)
+```
+
+---Project Three - Preliminary 3 ---
+
+We have constructed a multiple linear regression model for the 2020 time event metrics swim, bike, run, and transition time events. In the table below we have also included information on the age of the athletes and gender to predict the overall performance in minutes for the 2021 race. Below is a plot showing that there are no major issues with linearity, independent errors, normally distributed errors, and equal variance of errors. We have also looked at VIF or variance inflation factor to assess collinearity. the VIF ranges from 1-3 showing that it is non-concerning. This shows that the model does not have any concern about multicollinearity.
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+m2 <- lm(OverallTime.2021~SwimTime.2020+RunTime.2020+BikeTime.2020+TransitionTime.2020+AgeGroup.2020 + Gender.2020, data = IM_FL_Join4)
+m2
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+par(mfrow=c(2,2))
+plot(m2)
+```
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+summ(m2, confint = TRUE, digits = 3, vifs = TRUE)
+```
+
+In the figure below, we have visualized the estimated slopes in the multiple regression model by using a forest plot. The column on the left denotes our predictor variables to see if there are any significant predictors. The red line indicates the point of null effect at zero as we look at the 95% confidence intervals on each variable. The figure below shows demographics such as Age Group and gender is not strong predictor because they do not pass the red line and is shaded in green as a variable. One note we do see is that as age gets older they do start trending closer to the red line but still don’t cross it. This shows that demographic information is not useful for explaining overall performance in the 2021 race. We then can observe that swim time, run time, bike time, and transition time are strong predictors. We can see that the 95% confidence interval for the coefficient estimate for swim time is 2.51 and the transition minute is 1.64. They are the farthest from the line null effect at 0. This shows that swim and transition affect the overall time the most.  
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+plot_model(m2,  colors = "Accent", title = "FL Ironman Multiple Regression Model",
+  show.values = TRUE,
+  value.offset = .4,
+  value.size = 3,
+  dot.size = 3,
+  line.size = 0.5,
+  vline.color = "red",
+  width = 1
+)
+```
+
+Next, we then look at our model performance. We used AIC or Akaike information criterion as an estimator of model prediction error which gauges the quality of our statistical model. The lowest AIC models are more preferred. The rounded AIC for the single linear regression SwimTime model is 1903, the RunTime model is 1851, the BikeTime model is 1867, and the TransitionTime model is 1901. The AIC score for the multiple linear regression model is at 1754, indicating that it is the lowest score of all the models. This shows that the multiple linear regression model is preferred when predicting overall time. 
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+glance(m_swimtime)
+glance(m_runtime)
+glance(m_biketime)
+glance(m_transition)
+glance(m2)
+```
+We have identified athletes who competed in the 2021 Ironman and only used data from the athletes that have finished. The approach that we used for our comparative analysis is the T-test. This is a common statistical test to determine if the means of the two groups are equal to each other. We then will be comparing our means of repeat athletes and non-repeat athletes in the year 2021. Looking at our data from swim time the repeat athlete from the year 2020 to 2021 mean is 82 to 106 minutes. As for the non-repeat athletes who competed in 2021 has a mean of 106 minutes. This shows that from the year 2020 to year 2021 the athletes got worse in swimming. When comparing the mean of athletes to those that only completed in 2021 it shows that the repeat athletes did the same with the 2021 competitors. Next looking at the run time, the t-test shows that from the year 2020 to the year 2021 competitors have a mean average of 314 to 299 minutes respectively. This shows that athletes improved in their run time if they competed in both years. Next, when comparing to the non-repeat athletes in 2021 with an average of 300 minutes the competitors who did repeat did slightly better by only one minute. Bike time minutes from the year 2020 to the year 2021 is 360 minutes to 377, showing that the repeat athletes did worse year over year. Compared to non-repeat athletes mean of 383 minutes showed that the repeat athletes did better. Lastly, the transition time minutes for repeat athletes in the year 2020 mean is 22, and the year 2021 mean is 21 minutes. When comparing it to the non-repeat athletes in 2021 mean is 23 minutes. This shows that the number of repeat athletes is slightly lower than the number of non-repeat athletes.
+
+As we have seen from the figures above, while all events are important swim time and transition time are the largest variables that affect the determination of the overall time race. When comparing the performance metrics, we can see that biking and running constitute the longest time but are performed more constantly. The demographic such as age and gender doesn't not have a significant effect on the overall time performance of athletes.  Future research could include wind levels from year to year, water conditions (wavy and temp) for swimmers, and temperature that may affect the athletes' performance.
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+IM_FL_21_Finisher <- IM_Florida_21 %>%
+    filter(FinishStatus == "Finisher")
+
+IM_FL_21_Finisher <- na.omit(IM_FL_21_Finisher)
+
+names <- IM_FL_Join3$Name
+
+IM_FL_21_Finisher <-  IM_FL_21_Finisher[!IM_FL_21_Finisher$Name %in% names,]
+```
+
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+t.test(IM_FL_Join4$SwimTime.2020,IM_FL_Join4$SwimTime.2021, paired = FALSE )
+t.test(IM_FL_Join4$SwimTime.2021,IM_FL_21_Finisher$SwimTime, paired = FALSE )
+```
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+t.test(IM_FL_Join4$RunTime.2020,IM_FL_Join4$RunTime.2021, paired = FALSE)
+t.test(IM_FL_Join4$RunTime.2021, IM_FL_21_Finisher$RunTime, paired = FALSE)
+```
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+t.test(IM_FL_Join4$BikeTime.2020,IM_FL_Join4$BikeTime.2021, paried = FALSE)
+t.test(IM_FL_Join4$BikeTime.2021,IM_FL_21_Finisher$BikeTime, paired = FALSE)
+```
+```{r results='hide', message=FALSE, warning=FALSE, echo=FALSE}
+t.test(IM_FL_Join4$TransitionTime.2020,IM_FL_Join4$TransitionTime.2021, paried = FALSE)
+t.test(IM_FL_Join4$TransitionTime.2021,IM_FL_21_Finisher$TransitionTime, paired = FALSE)
+```
